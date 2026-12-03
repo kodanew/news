@@ -89,6 +89,24 @@
     .p-name { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .p-score { color: var(--primary); font-weight: 800; font-size: 0.85rem; }
 
+    /* 상단 정답 입력 바 (그림 그리기 전 출제자 전용) */
+    .word-setup-bar {
+      background: #fef9c3; border-bottom: 1px solid #facc15; padding: 8px 12px;
+      display: flex; align-items: center; justify-content: center; gap: 8px; flex-shrink: 0;
+    }
+    .word-setup-bar label {
+      font-size: 0.88rem; font-weight: 800; color: #854d0e; white-space: nowrap;
+    }
+    .word-setup-bar input {
+      max-width: 220px; padding: 7px 11px; border: 2px solid #eab308; border-radius: 8px;
+      font-size: 0.95rem; font-weight: 700; background: #fff;
+    }
+    .word-confirm-btn {
+      padding: 8px 14px; background: var(--primary); color: #fff; border: none;
+      border-radius: 8px; font-size: 0.88rem; font-weight: 800; cursor: pointer; white-space: nowrap;
+    }
+    .word-confirm-btn:hover { background: var(--primary-dark); }
+
     /* 제시어 배너 */
     .word-banner {
       background: #1e293b; color: #fff; text-align: center; padding: 7px;
@@ -104,6 +122,26 @@
     canvas {
       background: #fff; touch-action: none; cursor: crosshair;
       box-shadow: 0 0 0 1px var(--border);
+    }
+
+    /* 메인 화면 대형 정답 표시 오버레이 */
+    .answer-overlay {
+      position: absolute; inset: 0; background: rgba(15, 23, 42, 0.78);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      z-index: 50; text-align: center; padding: 20px; animation: popIn 0.25s ease-out;
+    }
+    .answer-big-text {
+      color: #fde047; font-size: clamp(2rem, 7vw, 3.8rem); font-weight: 900;
+      text-shadow: 0 6px 24px rgba(0,0,0,0.45); letter-spacing: 1px; line-height: 1.2;
+    }
+    .answer-sub-text {
+      margin-top: 10px; color: #ffffff; font-size: clamp(1rem, 3vw, 1.35rem);
+      font-weight: 700; background: rgba(22, 163, 74, 0.9); padding: 6px 16px;
+      border-radius: 999px;
+    }
+    @keyframes popIn {
+      0% { transform: scale(0.82); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
     }
 
     /* 그리기 도구 모음 */
@@ -162,7 +200,7 @@
   <!-- 1. 로비 화면 -->
   <div id="lobby">
     <div class="lobby-box">
-      <h1>🎨 4인 캐치마인드</h1>
+      <h1>🎨 4인 실시간 캐치마인드</h1>
       <p>카톡 링크로 친구들과 실시간 그림 퀴즈!</p>
 
       <div class="input-group">
@@ -170,7 +208,6 @@
         <input type="text" id="nicknameInput" placeholder="닉네임 입력 (예: 봉현)" maxlength="8" />
       </div>
 
-      <!-- 초대 링크(?room=XXXX)로 들어온 경우 표시 -->
       <div id="inviteJoinArea" class="hidden">
         <button type="button" class="btn btn-primary" id="inviteJoinBtn" onclick="joinInvitedRoom()">🚀 초대받은 방 바로 입장하기</button>
         <div class="divider">또는 새 방 만들기</div>
@@ -206,14 +243,25 @@
     <!-- 4인 플레이어 슬롯 -->
     <div class="players-bar" id="playersBar"></div>
 
-    <!-- 제시어 안내 -->
+    <!-- 그림 그리기 전: 상단 한글 정답 입력 바 -->
+    <div class="word-setup-bar hidden" id="wordSetupBar">
+      <label for="secretWordInput">✏️ 한글 정답 입력:</label>
+      <input type="text" id="secretWordInput" placeholder="한글 정답 적기 (예: 무지개)" maxlength="15" />
+      <button type="button" class="word-confirm-btn" onclick="submitSecretWord()">정답 확정 &amp; 그리기</button>
+    </div>
+
+    <!-- 제시어 / 상태 안내 배너 -->
     <div class="word-banner" id="wordBanner">
       친구들을 기다리는 중입니다 (최대 4명)
     </div>
 
-    <!-- 그림판 -->
+    <!-- 그림판 + 메인 화면 대형 정답 오버레이 -->
     <div class="canvas-wrapper" id="canvasWrapper">
       <canvas id="drawCanvas" width="800" height="500"></canvas>
+      <div class="answer-overlay hidden" id="answerOverlay">
+        <div class="answer-big-text" id="answerBigText">정답 : </div>
+        <div class="answer-sub-text" id="answerSubText"></div>
+      </div>
     </div>
 
     <!-- 그리기 도구 -->
@@ -247,21 +295,6 @@
   </div>
 
 <script>
-  const WORDS = [
-    "사과", "바나나", "수박", "딸기", "포도", "파인애플", "붕어빵", "떡볶이", "김밥", "라면",
-    "치킨", "피자", "햄버거", "아이스크림", "케이크", "커피", "계란후라이", "삼겹살", "만두", "짜장면",
-    "강아지", "고양이", "호랑이", "사자", "코끼리", "기린", "펭귄", "토끼", "거북이", "원숭이",
-    "돌고래", "상어", "문어", "나비", "꿀벌", "개구리", "공룡", "판다", "다람쥐", "부엉이",
-    "자동차", "비행기", "자전거", "기차", "지하철", "헬리콥터", "우주선", "배", "오토바이", "소방차",
-    "스마트폰", "노트북", "텔레비전", "카메라", "냉장고", "세탁기", "선풍기", "우산", "안경", "시계",
-    "가위", "칫솔", "거울", "열쇠", "지갑", "모자", "운동화", "가방", "연필", "책",
-    "해바라기", "선인장", "소나무", "무지개", "번개", "눈사람", "화산", "바다", "달", "태양",
-    "축구", "야구", "농구", "수영", "스키", "골프", "태권도", "낚시", "캠핑", "등산",
-    "경찰관", "소방관", "의사", "요리사", "우주비행사", "마법사", "로봇", "유령", "산타클로스", "인어공주",
-    "에펠탑", "피라미드", "이글루", "성", "병원", "학교", "놀이공원", "영화관", "편의점", "화장실",
-    "박수", "하품", "눈물", "콧수염", "왕관", "다이아몬드", "보물상자", "폭탄", "풍선", "기타"
-  ];
-
   let peer = null;
   let isHost = false;
   let myId = '';
@@ -270,17 +303,20 @@
   let connections = {};
   let hostConn = null;
 
+  // phase: 'waiting' | 'picking' (그림 그리기 전 정답 입력 중) | 'playing' (그림 그리기 및 맞추기 진행 중) | 'roundEnd'
   let gameState = {
     players: [],
-    status: 'waiting',
+    phase: 'waiting',
     drawerIndex: -1,
     currentWord: '',
+    bannerDisplay: '',
+    winnerBanner: '',
     timeLeft: 60,
     round: 0
   };
 
-  let usedWords = [];
   let hostTimer = null;
+  let overlayHideTimeout = null;
 
   const canvas = document.getElementById('drawCanvas');
   const ctx = canvas.getContext('2d');
@@ -369,14 +405,11 @@
     return customId ? new Peer(customId, opts) : new Peer(opts);
   }
 
-  // 1. 방 만들기 (Host)
   function createRoom() {
     if (typeof Peer === 'undefined') {
       setLobbyStatus('연결 라이브러리(PeerJS) 로딩 실패. 새로고침 후 다시 시도해주세요.', true);
-      showToast('PeerJS 스크립트를 불러오지 못했습니다.');
       return;
     }
-
     const nick = getNickname();
     myName = nick;
     isHost = true;
@@ -385,7 +418,6 @@
 
     setLobbyButtonsDisabled(true);
     setLobbyStatus(`방(${roomCode}) 서버 연결 중...`);
-    showToast('방을 만드는 중입니다...');
 
     let opened = false;
     peer = initPeerInstance(peerId);
@@ -430,10 +462,10 @@
           broadcast({ type: 'SYS_MSG', msg: `${leftPlayer.name}님이 퇴장했습니다.` });
           addSystemMsg(`${leftPlayer.name}님이 퇴장했습니다.`);
         }
-        if (gameState.status === 'playing') {
+        if (gameState.phase === 'playing' || gameState.phase === 'picking') {
           const currentDrawer = gameState.players[gameState.drawerIndex];
           if (!currentDrawer || (leftPlayer && leftPlayer.id === currentDrawer.id)) {
-            nextRound(true);
+            prepareNextDrawer(true);
           }
         }
         syncState();
@@ -447,12 +479,10 @@
         createRoom();
       } else {
         setLobbyStatus(`연결 오류 (${err.type}). 다시 시도해주세요.`, true);
-        showToast('연결 오류: ' + err.type);
       }
     });
   }
 
-  // 2. 방 입장하기 (Guest)
   function joinInvitedRoom() {
     connectToRoom(roomCode);
   }
@@ -461,7 +491,6 @@
     const code = document.getElementById('roomCodeInput').value.trim().toUpperCase();
     if (code.length < 4) {
       setLobbyStatus('4자리 방 코드를 입력해주세요.', true);
-      showToast('방 코드 4자리를 입력해주세요.');
       return;
     }
     roomCode = code;
@@ -473,7 +502,6 @@
       setLobbyStatus('연결 라이브러리(PeerJS) 로딩 실패. 새로고침해주세요.', true);
       return;
     }
-
     const nick = getNickname();
     myName = nick;
     isHost = false;
@@ -517,7 +545,6 @@
       clearTimeout(joinTimeout);
       setLobbyButtonsDisabled(false);
       setLobbyStatus(`방을 찾을 수 없습니다 (${err.type}).`, true);
-      showToast('방을 찾을 수 없습니다. 코드를 확인해주세요.');
     });
   }
 
@@ -546,6 +573,12 @@
       addSystemMsg(joinMsg);
       broadcast({ type: 'SYS_MSG', msg: joinMsg });
       syncState();
+    } else if (data.type === 'SET_SECRET_WORD') {
+      // 게스트 출제자가 상단에 한글 정답을 확정한 경우
+      const drawer = gameState.players[gameState.drawerIndex];
+      if (drawer && drawer.id === conn.peer && gameState.phase === 'picking') {
+        startDrawingPhaseOnHost(data.word);
+      }
     } else if (data.type === 'DRAW' || data.type === 'CLEAR') {
       drawFromData(data);
       broadcast(data, conn.peer);
@@ -569,6 +602,8 @@
       addSystemMsg(data.msg);
     } else if (data.type === 'CORRECT_MSG') {
       addCorrectMsg(data.msg);
+    } else if (data.type === 'ANSWER_POPUP') {
+      showBigAnswerOverlay(data.answer, data.winnerName);
     }
   }
 
@@ -587,13 +622,14 @@
       const isRecipientDrawer = drawer && drawer.id === conn.peer;
       const safeState = {
         ...gameState,
-        currentWord: isRecipientDrawer ? gameState.currentWord : '●'.repeat(gameState.currentWord.length)
+        currentWord: isRecipientDrawer ? gameState.currentWord : ''
       };
       conn.send({ type: 'STATE', state: safeState });
     });
     updateUI();
   }
 
+  // 게임 시작 -> 첫 출제자가 상단에 한글 정답을 입력하는 단계('picking')로 진입
   function hostStartGame() {
     if (!isHost) return;
     if (gameState.players.length < 2) {
@@ -603,37 +639,77 @@
     gameState.players.forEach(p => p.score = 0);
     gameState.drawerIndex = -1;
     gameState.round = 0;
-    usedWords = [];
-    nextRound();
+    prepareNextDrawer();
   }
 
-  function nextRound(skipDelay = false) {
+  function prepareNextDrawer() {
     if (!isHost) return;
     clearInterval(hostTimer);
 
     if (gameState.players.length < 2) {
-      gameState.status = 'waiting';
+      gameState.phase = 'waiting';
       gameState.currentWord = '';
+      gameState.bannerDisplay = '';
       syncState();
       return;
     }
 
     gameState.round++;
     gameState.drawerIndex = (gameState.drawerIndex + 1) % gameState.players.length;
-    gameState.status = 'playing';
+    gameState.phase = 'picking';
+    gameState.currentWord = '';
+    gameState.bannerDisplay = '';
     gameState.timeLeft = 60;
-
-    let candidates = WORDS.filter(w => !usedWords.includes(w));
-    if (candidates.length === 0) { usedWords = []; candidates = WORDS; }
-    const picked = candidates[Math.floor(Math.random() * candidates.length)];
-    usedWords.push(picked);
-    gameState.currentWord = picked;
 
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     broadcast({ type: 'CLEAR' });
 
     const drawer = gameState.players[gameState.drawerIndex];
-    const startMsg = `🖌️ [${gameState.round}라운드] '${drawer.name}'님이 그림을 그립니다!`;
+    const msg = `✏️ [${gameState.round}라운드] '${drawer.name}'님이 상단에 한글 정답을 적는 중입니다...`;
+    addSystemMsg(msg);
+    broadcast({ type: 'SYS_MSG', msg });
+
+    syncState();
+  }
+
+  // 상단 정답 입력창에서 '정답 확정 & 그리기' 클릭 시
+  function submitSecretWord() {
+    const input = document.getElementById('secretWordInput');
+    const raw = input.value.trim();
+    const koreanOnly = raw.replace(/\s+/g, '');
+
+    if (!koreanOnly) {
+      showToast('상단에 한글 정답을 먼저 적어주세요!');
+      input.focus();
+      return;
+    }
+    if (!/^[가-힣]+$/.test(koreanOnly)) {
+      showToast('정답은 완성된 한글로 입력해주세요!');
+      input.focus();
+      return;
+    }
+
+    input.value = '';
+
+    if (isHost) {
+      startDrawingPhaseOnHost(koreanOnly);
+    } else if (hostConn && hostConn.open) {
+      hostConn.send({ type: 'SET_SECRET_WORD', word: koreanOnly });
+    }
+  }
+
+  // 정답 확정 후 실제 그림 그리기(타이머 60초) 시작
+  function startDrawingPhaseOnHost(word) {
+    if (!isHost) return;
+    clearInterval(hostTimer);
+
+    gameState.currentWord = word;
+    gameState.bannerDisplay = `${'○'.repeat(word.length)} (${word.length}글자)`;
+    gameState.phase = 'playing';
+    gameState.timeLeft = 60;
+
+    const drawer = gameState.players[gameState.drawerIndex];
+    const startMsg = `🖌️ '${drawer.name}'님이 정답을 정하고 그림을 그리기 시작했습니다! (${word.length}글자)`;
     addSystemMsg(startMsg);
     broadcast({ type: 'SYS_MSG', msg: startMsg });
 
@@ -643,12 +719,15 @@
       gameState.timeLeft--;
       if (gameState.timeLeft <= 0) {
         clearInterval(hostTimer);
-        const timeoutMsg = `⏰ 시간 초과! 정답은 [${gameState.currentWord}] 였습니다.`;
+        gameState.phase = 'roundEnd';
+        const ans = gameState.currentWord;
+        const timeoutMsg = `⏰ 시간 초과! 정답은 [정답 : ${ans}] 였습니다.`;
         addCorrectMsg(timeoutMsg);
         broadcast({ type: 'CORRECT_MSG', msg: timeoutMsg });
-        gameState.status = 'roundEnd';
+        showBigAnswerOverlay(ans, '시간 초과');
+        broadcast({ type: 'ANSWER_POPUP', answer: ans, winnerName: '시간 초과' });
         syncState();
-        setTimeout(() => nextRound(), 3000);
+        setTimeout(() => prepareNextDrawer(), 3000);
       } else {
         syncState();
       }
@@ -671,10 +750,11 @@
 
   function processChatOnHost(senderId, senderName, text) {
     const drawer = gameState.players[gameState.drawerIndex];
-    const isPlaying = gameState.status === 'playing';
+    const isPlaying = gameState.phase === 'playing';
     const isSenderDrawer = drawer && drawer.id === senderId;
+    const normalizedText = text.replace(/\s+/g, '');
 
-    if (isPlaying && isSenderDrawer && text.replace(/\s+/g, '') === gameState.currentWord) {
+    if (isPlaying && isSenderDrawer && normalizedText === gameState.currentWord) {
       if (senderId === myId) showToast('출제자는 정답을 입력할 수 없습니다!');
       return;
     }
@@ -682,21 +762,42 @@
     addChatMsg(senderName, text);
     broadcast({ type: 'CHAT_MSG', name: senderName, text });
 
-    if (isPlaying && !isSenderDrawer && text.replace(/\s+/g, '') === gameState.currentWord) {
+    // 채팅창에 한글 정답이 나오면 메인 화면에 크게 "정답 : OOO" 표시
+    if (isPlaying && !isSenderDrawer && normalizedText === gameState.currentWord) {
       clearInterval(hostTimer);
-      gameState.status = 'roundEnd';
+      gameState.phase = 'roundEnd';
 
       const winner = gameState.players.find(p => p.id === senderId);
       if (winner) winner.score += 10;
       if (drawer) drawer.score += 5;
 
-      const winMsg = `🎊 정답! '${senderName}'님이 [${gameState.currentWord}]를 맞혔습니다! (+10점)`;
+      const ans = gameState.currentWord;
+      const winMsg = `🎊 정답 : ${ans} — '${senderName}'님이 맞혔습니다! (+10점)`;
       addCorrectMsg(winMsg);
       broadcast({ type: 'CORRECT_MSG', msg: winMsg });
+
+      showBigAnswerOverlay(ans, `${senderName}님 정답!`);
+      broadcast({ type: 'ANSWER_POPUP', answer: ans, winnerName: `${senderName}님 정답!` });
+
       syncState();
 
-      setTimeout(() => nextRound(), 3000);
+      setTimeout(() => prepareNextDrawer(), 3000);
     }
+  }
+
+  function showBigAnswerOverlay(answer, subLabel) {
+    const overlay = document.getElementById('answerOverlay');
+    const bigEl = document.getElementById('answerBigText');
+    const subEl = document.getElementById('answerSubText');
+
+    bigEl.textContent = `정답 : ${answer}`;
+    subEl.textContent = subLabel;
+    overlay.classList.remove('hidden');
+
+    if (overlayHideTimeout) clearTimeout(overlayHideTimeout);
+    overlayHideTimeout = setTimeout(() => {
+      overlay.classList.add('hidden');
+    }, 2900);
   }
 
   function updateUI() {
@@ -708,7 +809,7 @@
       const p = gameState.players[i];
       const div = document.createElement('div');
       if (p) {
-        const isD = gameState.status === 'playing' && currentDrawer && currentDrawer.id === p.id;
+        const isD = (gameState.phase === 'playing' || gameState.phase === 'picking') && currentDrawer && currentDrawer.id === p.id;
         div.className = `player-card ${isD ? 'drawer' : ''}`;
         div.innerHTML = `
           <div class="p-name">${isD ? '🖌️ ' : ''}${escapeHtml(p.name)}</div>
@@ -722,40 +823,61 @@
     }
 
     const startBtn = document.getElementById('startGameBtn');
-    if (isHost && gameState.status === 'waiting') {
+    if (isHost && gameState.phase === 'waiting') {
       startBtn.classList.remove('hidden');
     } else {
       startBtn.classList.add('hidden');
     }
 
     const timerEl = document.getElementById('timerDisplay');
-    timerEl.textContent = gameState.status === 'playing' ? `${gameState.timeLeft}초` : '대기중';
+    timerEl.textContent = gameState.phase === 'playing' ? `${gameState.timeLeft}초` : (gameState.phase === 'picking' ? '입력중' : '대기중');
 
+    const amIDrawer = currentDrawer && currentDrawer.id === myId;
+    const setupBar = document.getElementById('wordSetupBar');
     const banner = document.getElementById('wordBanner');
     const toolbar = document.getElementById('toolbar');
-    const amIDrawer = gameState.status === 'playing' && currentDrawer && currentDrawer.id === myId;
 
-    if (gameState.status === 'waiting') {
+    // 상단 한글 정답 입력창 표시 제어 (그림 그리기 전 'picking' 단계에서 출제자에게만 노출)
+    if (gameState.phase === 'picking' && amIDrawer) {
+      setupBar.classList.remove('hidden');
+      setTimeout(() => document.getElementById('secretWordInput').focus(), 50);
+    } else {
+      setupBar.classList.add('hidden');
+    }
+
+    if (gameState.phase === 'waiting') {
       banner.innerHTML = `친구들을 기다리는 중입니다 (${gameState.players.length}/4명)`;
       toolbar.style.opacity = '1';
       toolbar.style.pointerEvents = 'auto';
-    } else if (amIDrawer) {
-      banner.innerHTML = `당신이 출제자입니다! 제시어: <span class="word-highlight">${gameState.currentWord}</span>`;
-      toolbar.style.opacity = '1';
-      toolbar.style.pointerEvents = 'auto';
-    } else if (gameState.status === 'playing') {
-      banner.innerHTML = `출제자: <b>${escapeHtml(currentDrawer.name)}</b> | 글자수: <span class="word-highlight">${gameState.currentWord} (${gameState.currentWord.length}글자)</span>`;
-      toolbar.style.opacity = '0.35';
-      toolbar.style.pointerEvents = 'none';
+    } else if (gameState.phase === 'picking') {
+      if (amIDrawer) {
+        banner.innerHTML = `먼저 상단에 한글 정답을 적은 뒤 [정답 확정 &amp; 그리기]를 누르세요!`;
+        toolbar.style.opacity = '0.35';
+        toolbar.style.pointerEvents = 'none';
+      } else {
+        banner.innerHTML = `출제자(<b>${escapeHtml(currentDrawer.name)}</b>)가 상단에 정답을 입력하고 있습니다...`;
+        toolbar.style.opacity = '0.35';
+        toolbar.style.pointerEvents = 'none';
+      }
+    } else if (gameState.phase === 'playing') {
+      if (amIDrawer) {
+        banner.innerHTML = `출제 중! 내 정답: <span class="word-highlight">${escapeHtml(gameState.currentWord)}</span>`;
+        toolbar.style.opacity = '1';
+        toolbar.style.pointerEvents = 'auto';
+      } else {
+        banner.innerHTML = `출제자: <b>${escapeHtml(currentDrawer.name)}</b> | 힌트: <span class="word-highlight">${escapeHtml(gameState.bannerDisplay)}</span>`;
+        toolbar.style.opacity = '0.35';
+        toolbar.style.pointerEvents = 'none';
+      }
     } else {
-      banner.innerHTML = `잠시 후 다음 라운드가 시작됩니다...`;
+      banner.innerHTML = `잠시 후 다음 출제자 턴으로 넘어갑니다...`;
     }
   }
 
   function canDraw() {
-    if (gameState.status === 'waiting') return true;
+    if (gameState.phase === 'waiting') return true;
     const currentDrawer = gameState.players[gameState.drawerIndex];
-    return gameState.status === 'playing' && currentDrawer && currentDrawer.id === myId;
+    return gameState.phase === 'playing' && currentDrawer && currentDrawer.id === myId;
   }
 
   function getCanvasPos(e) {
