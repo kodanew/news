@@ -2,10 +2,10 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>4인 실시간 캐치마인드 🎨</title>
   <meta property="og:title" content="🎨 4인 실시간 캐치마인드" />
-  <meta property="og:description" content="링크 클릭하고 바로 입장! 그림 그리고 정답 맞히기 한판!" />
+  <meta property="og:description" content="모바일·PC 링크 클릭하고 바로 입장! 그림 그리고 정답 맞히기 한판!" />
   <meta property="og:type" content="website" />
   <script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
   <style>
@@ -20,123 +20,268 @@
       --success: #16a34a;
       --danger: #dc2626;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Malgun Gothic", sans-serif; }
-    body { background: var(--bg); color: var(--text); height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Malgun Gothic", sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    html, body {
+      background: var(--bg);
+      color: var(--text);
+      height: 100dvh;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      overscroll-behavior: none;
+    }
 
     /* 로비 화면 */
     #lobby {
-      flex: 1; display: flex; align-items: center; justify-content: center; padding: 16px;
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      overflow-y: auto;
     }
     .lobby-box {
-      background: var(--card); width: 100%; max-width: 400px; padding: 28px 24px;
-      border-radius: 16px; box-shadow: 0 10px 25px rgba(0,0,0,0.08); text-align: center;
+      background: var(--card);
+      width: 100%;
+      max-width: 400px;
+      padding: 24px 20px;
+      border-radius: 16px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+      text-align: center;
     }
-    .lobby-box h1 { font-size: 1.6rem; margin-bottom: 6px; }
-    .lobby-box p { color: var(--muted); font-size: 0.9rem; margin-bottom: 20px; }
+    .lobby-box h1 { font-size: 1.5rem; margin-bottom: 6px; }
+    .lobby-box p { color: var(--muted); font-size: 0.88rem; margin-bottom: 18px; }
     .input-group { margin-bottom: 12px; text-align: left; }
-    .input-group label { display: block; font-size: 0.8rem; font-weight: 600; margin-bottom: 4px; color: var(--muted); }
+    .input-group label { display: block; font-size: 0.8rem; font-weight: 700; margin-bottom: 4px; color: var(--muted); }
     input[type="text"] {
-      width: 100%; padding: 12px; border: 1.5px solid var(--border); border-radius: 10px;
-      font-size: 1rem; outline: none; transition: border-color 0.2s;
+      width: 100%;
+      padding: 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      font-size: 16px; /* iOS/안드로이드 입력 시 자동 줌 방지 */
+      outline: none;
+      transition: border-color 0.2s;
+      background: #fff;
     }
     input[type="text"]:focus { border-color: var(--primary); }
     .btn {
-      width: 100%; padding: 13px; border: none; border-radius: 10px; font-size: 1rem;
-      font-weight: 700; cursor: pointer; transition: 0.15s; margin-top: 6px;
+      width: 100%;
+      padding: 13px;
+      border: none;
+      border-radius: 10px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.15s;
+      margin-top: 6px;
+      touch-action: manipulation;
     }
     .btn:disabled { opacity: 0.6; cursor: not-allowed; }
     .btn-primary { background: var(--primary); color: #fff; }
     .btn-primary:hover:not(:disabled) { background: var(--primary-dark); }
     .btn-secondary { background: #e2e8f0; color: var(--text); }
     .btn-secondary:hover:not(:disabled) { background: #cbd5e1; }
-    .divider { margin: 16px 0; font-size: 0.8rem; color: var(--muted); }
-    .status-note { margin-top: 12px; font-size: 0.8rem; color: var(--muted); min-height: 18px; }
+    .divider { margin: 14px 0; font-size: 0.8rem; color: var(--muted); }
+    .status-note { margin-top: 10px; font-size: 0.82rem; color: var(--muted); min-height: 18px; word-break: keep-all; }
     .hidden { display: none !important; }
 
     /* 게임 화면 레이아웃 */
-    #game { flex: 1; display: flex; flex-direction: column; max-width: 900px; width: 100%; margin: 0 auto; height: 100dvh; }
+    #game {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      max-width: 900px;
+      width: 100%;
+      margin: 0 auto;
+      height: 100dvh;
+      overflow: hidden;
+    }
 
     /* 상단 헤더 */
     .top-bar {
-      background: var(--card); padding: 8px 12px; border-bottom: 1px solid var(--border);
-      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-shrink: 0;
+      background: var(--card);
+      padding: 7px 10px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-shrink: 0;
     }
-    .room-info { display: flex; align-items: center; gap: 6px; font-size: 0.85rem; font-weight: 700; }
+    .room-info { display: flex; align-items: center; gap: 6px; font-size: 0.82rem; font-weight: 700; }
     .copy-btn {
-      background: #eff6ff; color: var(--primary); border: 1px solid #bfdbfe;
-      padding: 5px 10px; border-radius: 8px; font-size: 0.8rem; font-weight: 700; cursor: pointer;
+      background: #eff6ff;
+      color: var(--primary);
+      border: 1px solid #bfdbfe;
+      padding: 6px 9px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      touch-action: manipulation;
     }
     .timer-badge {
-      background: #fef2f2; color: var(--danger); font-weight: 800; padding: 4px 10px;
-      border-radius: 20px; font-size: 0.9rem; min-width: 60px; text-align: center;
+      background: #fef2f2;
+      color: var(--danger);
+      font-weight: 800;
+      padding: 4px 9px;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      min-width: 54px;
+      text-align: center;
     }
     .start-btn {
-      background: var(--success); color: #fff; border: none; padding: 6px 12px;
-      border-radius: 8px; font-size: 0.85rem; font-weight: 700; cursor: pointer;
+      background: var(--success);
+      color: #fff;
+      border: none;
+      padding: 6px 11px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      touch-action: manipulation;
     }
 
     /* 플레이어 4인 현황판 */
     .players-bar {
-      display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
-      padding: 6px 10px; background: #e2e8f0; flex-shrink: 0;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 5px;
+      padding: 5px 8px;
+      background: #e2e8f0;
+      flex-shrink: 0;
     }
     .player-card {
-      background: var(--card); padding: 6px 8px; border-radius: 8px; text-align: center;
-      border: 2px solid transparent; font-size: 0.8rem; overflow: hidden;
+      background: var(--card);
+      padding: 5px 6px;
+      border-radius: 8px;
+      text-align: center;
+      border: 2px solid transparent;
+      font-size: 0.76rem;
+      overflow: hidden;
     }
     .player-card.drawer { border-color: var(--primary); background: #eff6ff; }
     .player-card.empty { opacity: 0.45; background: #f8fafc; }
     .p-name { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .p-score { color: var(--primary); font-weight: 800; font-size: 0.85rem; }
+    .p-score { color: var(--primary); font-weight: 800; font-size: 0.8rem; }
 
     /* 상단 정답 입력 바 (그림 그리기 전 출제자 전용) */
     .word-setup-bar {
-      background: #fef9c3; border-bottom: 1px solid #facc15; padding: 8px 12px;
-      display: flex; align-items: center; justify-content: center; gap: 8px; flex-shrink: 0;
+      background: #fef9c3;
+      border-bottom: 1px solid #facc15;
+      padding: 7px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      flex-shrink: 0;
+      flex-wrap: wrap;
     }
     .word-setup-bar label {
-      font-size: 0.88rem; font-weight: 800; color: #854d0e; white-space: nowrap;
+      font-size: 0.84rem;
+      font-weight: 800;
+      color: #854d0e;
+      white-space: nowrap;
     }
     .word-setup-bar input {
-      max-width: 220px; padding: 7px 11px; border: 2px solid #eab308; border-radius: 8px;
-      font-size: 0.95rem; font-weight: 700; background: #fff;
+      width: 150px;
+      max-width: 50vw;
+      padding: 7px 10px;
+      border: 2px solid #eab308;
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: 700;
+      background: #fff;
     }
     .word-confirm-btn {
-      padding: 8px 14px; background: var(--primary); color: #fff; border: none;
-      border-radius: 8px; font-size: 0.88rem; font-weight: 800; cursor: pointer; white-space: nowrap;
+      padding: 8px 12px;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      touch-action: manipulation;
     }
-    .word-confirm-btn:hover { background: var(--primary-dark); }
 
     /* 제시어 배너 */
     .word-banner {
-      background: #1e293b; color: #fff; text-align: center; padding: 7px;
-      font-size: 0.95rem; font-weight: 700; letter-spacing: 0.5px; flex-shrink: 0;
+      background: #1e293b;
+      color: #fff;
+      text-align: center;
+      padding: 6px 8px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      flex-shrink: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
-    .word-highlight { color: #fde047; font-size: 1.1rem; margin-left: 6px; }
+    .word-highlight { color: #fde047; font-size: 1rem; margin-left: 4px; }
 
     /* 캔버스 영역 */
     .canvas-wrapper {
-      position: relative; flex: 1; background: #ffffff; display: flex;
-      align-items: center; justify-content: center; overflow: hidden; min-height: 200px;
+      position: relative;
+      flex: 1;
+      background: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      min-height: 150px;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
     }
     canvas {
-      background: #fff; touch-action: none; cursor: crosshair;
+      background: #fff;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      cursor: crosshair;
       box-shadow: 0 0 0 1px var(--border);
+      display: block;
     }
 
     /* 메인 화면 대형 정답 표시 오버레이 */
     .answer-overlay {
-      position: absolute; inset: 0; background: rgba(15, 23, 42, 0.78);
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
-      z-index: 50; text-align: center; padding: 20px; animation: popIn 0.25s ease-out;
+      position: absolute;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.82);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+      text-align: center;
+      padding: 16px;
+      animation: popIn 0.25s ease-out;
     }
     .answer-big-text {
-      color: #fde047; font-size: clamp(2rem, 7vw, 3.8rem); font-weight: 900;
-      text-shadow: 0 6px 24px rgba(0,0,0,0.45); letter-spacing: 1px; line-height: 1.2;
+      color: #fde047;
+      font-size: clamp(1.8rem, 7vw, 3.6rem);
+      font-weight: 900;
+      text-shadow: 0 6px 24px rgba(0,0,0,0.45);
+      line-height: 1.2;
+      word-break: keep-all;
     }
     .answer-sub-text {
-      margin-top: 10px; color: #ffffff; font-size: clamp(1rem, 3vw, 1.35rem);
-      font-weight: 700; background: rgba(22, 163, 74, 0.9); padding: 6px 16px;
+      margin-top: 10px;
+      color: #ffffff;
+      font-size: clamp(0.95rem, 3.5vw, 1.3rem);
+      font-weight: 700;
+      background: rgba(22, 163, 74, 0.92);
+      padding: 6px 16px;
       border-radius: 999px;
     }
     @keyframes popIn {
@@ -144,51 +289,111 @@
       100% { transform: scale(1); opacity: 1; }
     }
 
-    /* 그리기 도구 모음 */
+    /* 그리기 도구 모음 (모바일 터치 최적화) */
     .toolbar {
-      background: #f8fafc; padding: 6px 10px; border-top: 1px solid var(--border);
-      border-bottom: 1px solid var(--border); display: flex; align-items: center;
-      justify-content: space-between; gap: 6px; flex-wrap: wrap; flex-shrink: 0;
+      background: #f8fafc;
+      padding: 6px 8px;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+      flex-shrink: 0;
+      touch-action: manipulation;
     }
-    .colors { display: flex; gap: 6px; align-items: center; }
+    .colors { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
     .color-btn {
-      width: 24px; height: 24px; border-radius: 50%; border: 2px solid #fff;
-      box-shadow: 0 0 0 1px #94a3b8; cursor: pointer;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      border: 2px solid #fff;
+      box-shadow: 0 0 0 1px #94a3b8;
+      cursor: pointer;
+      touch-action: manipulation;
     }
-    .color-btn.active { transform: scale(1.2); box-shadow: 0 0 0 2px var(--text); }
-    .tools-right { display: flex; gap: 6px; align-items: center; }
+    .color-btn.active { transform: scale(1.18); box-shadow: 0 0 0 2px var(--text); }
+    .tools-right { display: flex; gap: 5px; align-items: center; flex-wrap: wrap; }
     .tool-btn {
-      padding: 4px 9px; border-radius: 6px; border: 1px solid var(--border);
-      background: #fff; font-size: 0.78rem; font-weight: 600; cursor: pointer;
+      padding: 6px 8px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: #fff;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+      touch-action: manipulation;
     }
     .tool-btn.active { background: var(--text); color: #fff; border-color: var(--text); }
 
     /* 채팅 영역 */
     .chat-section {
-      height: 175px; background: var(--card); display: flex; flex-direction: column; flex-shrink: 0;
+      height: 150px;
+      max-height: 28dvh;
+      background: var(--card);
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+      padding-bottom: env(safe-area-inset-bottom, 0px);
     }
     .chat-messages {
-      flex: 1; overflow-y: auto; padding: 8px 12px; font-size: 0.88rem;
-      display: flex; flex-direction: column; gap: 4px;
+      flex: 1;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 6px 10px;
+      font-size: 0.85rem;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
     }
-    .msg-sys { color: var(--primary); font-weight: 700; font-size: 0.83rem; }
+    .msg-sys { color: var(--primary); font-weight: 700; font-size: 0.8rem; }
     .msg-correct { color: var(--success); font-weight: 800; background: #f0fdf4; padding: 3px 6px; border-radius: 6px; }
     .msg-user b { color: #334155; margin-right: 4px; }
     .chat-input-form {
-      display: flex; border-top: 1px solid var(--border); padding: 6px; gap: 6px; background: #f8fafc;
+      display: flex;
+      border-top: 1px solid var(--border);
+      padding: 5px 6px;
+      gap: 6px;
+      background: #f8fafc;
     }
-    .chat-input-form input { padding: 8px 10px; font-size: 0.9rem; border-radius: 8px; }
+    .chat-input-form input {
+      flex: 1;
+      padding: 8px 10px;
+      font-size: 16px;
+      border-radius: 8px;
+      border: 1.5px solid var(--border);
+    }
     .chat-input-form button {
-      padding: 0 16px; background: var(--primary); color: #fff; border: none;
-      border-radius: 8px; font-weight: 700; cursor: pointer; flex-shrink: 0;
+      padding: 0 14px;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+      touch-action: manipulation;
     }
 
     /* 알림 토스트 */
     #toast {
-      position: fixed; top: 60px; left: 50%; transform: translateX(-50%);
-      background: rgba(15, 23, 42, 0.92); color: #fff; padding: 10px 18px;
-      border-radius: 20px; font-size: 0.88rem; font-weight: 600; z-index: 999;
-      pointer-events: none; opacity: 0; transition: opacity 0.25s;
+      position: fixed;
+      top: 56px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(15, 23, 42, 0.92);
+      color: #fff;
+      padding: 9px 16px;
+      border-radius: 20px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      z-index: 999;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.25s;
+      max-width: 90vw;
+      text-align: center;
     }
     #toast.show { opacity: 1; }
   </style>
@@ -201,7 +406,7 @@
   <div id="lobby">
     <div class="lobby-box">
       <h1>🎨 4인 실시간 캐치마인드</h1>
-      <p>카톡 링크로 친구들과 실시간 그림 퀴즈!</p>
+      <p>모바일·PC 카톡 링크로 바로 접속 &amp; 그림 퀴즈!</p>
 
       <div class="input-group">
         <label>내 닉네임</label>
@@ -234,7 +439,7 @@
         <span>방: <b id="displayRoomCode">----</b></span>
         <button type="button" class="copy-btn" onclick="copyInviteLink()">🔗 카톡 초대링크 복사</button>
       </div>
-      <div style="display:flex; align-items:center; gap:6px;">
+      <div style="display:flex; align-items:center; gap:5px;">
         <span class="timer-badge" id="timerDisplay">대기중</span>
         <button type="button" class="start-btn hidden" id="startGameBtn" onclick="hostStartGame()">게임 시작</button>
       </div>
@@ -243,12 +448,12 @@
     <!-- 4인 플레이어 슬롯 -->
     <div class="players-bar" id="playersBar"></div>
 
-    <!-- 그림 그리기 전: 상단 한글 정답 입력 바 -->
-    <div class="word-setup-bar hidden" id="wordSetupBar">
-      <label for="secretWordInput">✏️ 한글 정답 입력:</label>
-      <input type="text" id="secretWordInput" placeholder="한글 정답 적기 (예: 무지개)" maxlength="15" />
-      <button type="button" class="word-confirm-btn" onclick="submitSecretWord()">정답 확정 &amp; 그리기</button>
-    </div>
+    <!-- 그림 그리기 전: 상단 한글 정답 입력 바 (엔터키 지원) -->
+    <form class="word-setup-bar hidden" id="wordSetupBar" onsubmit="handleSecretWordFormSubmit(event)">
+      <label for="secretWordInput">✏️ 한글 정답:</label>
+      <input type="text" id="secretWordInput" placeholder="정답 적고 Enter" maxlength="15" autocomplete="off" />
+      <button type="submit" class="word-confirm-btn">확정 &amp; 그리기</button>
+    </form>
 
     <!-- 제시어 / 상태 안내 배너 -->
     <div class="word-banner" id="wordBanner">
@@ -267,19 +472,19 @@
     <!-- 그리기 도구 -->
     <div class="toolbar" id="toolbar">
       <div class="colors">
-        <button type="button" class="color-btn active" style="background:#0f172a;" onclick="setColor('#0f172a', this)"></button>
-        <button type="button" class="color-btn" style="background:#ef4444;" onclick="setColor('#ef4444', this)"></button>
-        <button type="button" class="color-btn" style="background:#f97316;" onclick="setColor('#f97316', this)"></button>
-        <button type="button" class="color-btn" style="background:#eab308;" onclick="setColor('#eab308', this)"></button>
-        <button type="button" class="color-btn" style="background:#22c55e;" onclick="setColor('#22c55e', this)"></button>
-        <button type="button" class="color-btn" style="background:#3b82f6;" onclick="setColor('#3b82f6', this)"></button>
-        <button type="button" class="color-btn" style="background:#a855f7;" onclick="setColor('#a855f7', this)"></button>
+        <button type="button" class="color-btn active" style="background:#0f172a;" onclick="setColor('#0f172a', this)" aria-label="검정"></button>
+        <button type="button" class="color-btn" style="background:#ef4444;" onclick="setColor('#ef4444', this)" aria-label="빨강"></button>
+        <button type="button" class="color-btn" style="background:#f97316;" onclick="setColor('#f97316', this)" aria-label="주황"></button>
+        <button type="button" class="color-btn" style="background:#eab308;" onclick="setColor('#eab308', this)" aria-label="노랑"></button>
+        <button type="button" class="color-btn" style="background:#22c55e;" onclick="setColor('#22c55e', this)" aria-label="초록"></button>
+        <button type="button" class="color-btn" style="background:#3b82f6;" onclick="setColor('#3b82f6', this)" aria-label="파랑"></button>
+        <button type="button" class="color-btn" style="background:#a855f7;" onclick="setColor('#a855f7', this)" aria-label="보라"></button>
       </div>
       <div class="tools-right">
-        <button type="button" class="tool-btn active" id="sizeS" onclick="setSize(4, this)">얇게</button>
-        <button type="button" class="tool-btn" id="sizeM" onclick="setSize(10, this)">중간</button>
-        <button type="button" class="tool-btn" id="sizeL" onclick="setSize(20, this)">굵게</button>
-        <button type="button" class="tool-btn" onclick="setEraser(this)">지우개</button>
+        <button type="button" class="tool-btn active" id="sizeS" onclick="setSize(5, this)">얇게</button>
+        <button type="button" class="tool-btn" id="sizeM" onclick="setSize(12, this)">중간</button>
+        <button type="button" class="tool-btn" id="sizeL" onclick="setSize(22, this)">굵게</button>
+        <button type="button" class="tool-btn" id="eraserBtn" onclick="setEraser(this)">지우개</button>
         <button type="button" class="tool-btn" style="color:#dc2626;" onclick="clearCanvasBroadcast()">전체삭제</button>
       </div>
     </div>
@@ -303,7 +508,6 @@
   let connections = {};
   let hostConn = null;
 
-  // phase: 'waiting' | 'picking' (그림 그리기 전 정답 입력 중) | 'playing' (그림 그리기 및 맞추기 진행 중) | 'roundEnd'
   let gameState = {
     players: [],
     phase: 'waiting',
@@ -321,9 +525,32 @@
   const canvas = document.getElementById('drawCanvas');
   const ctx = canvas.getContext('2d');
   let isDrawing = false;
+  let activeTouchId = null;
   let lastX = 0, lastY = 0;
   let strokeColor = '#0f172a';
-  let strokeSize = 4;
+  let strokeSize = 5;
+
+  // 모바일 LTE/5G/와이파이 및 카톡 인앱 브라우저 연결 보조 ICE 서버
+  const PEER_CONFIG = {
+    debug: 0,
+    config: {
+      iceServers: [
+        { urls: 'stun:stun.l.google.com:19302' },
+        { urls: 'stun:stun1.l.google.com:19302' },
+        { urls: 'stun:stun2.l.google.com:19302' },
+        {
+          urls: 'turn:openrelay.metered.ca:80',
+          username: 'openrelayproject',
+          credential: 'openrelayproject'
+        },
+        {
+          urls: 'turn:openrelay.metered.ca:443',
+          username: 'openrelayproject',
+          credential: 'openrelayproject'
+        }
+      ]
+    }
+  };
 
   window.addEventListener('DOMContentLoaded', () => {
     const params = new URLSearchParams(window.location.search);
@@ -338,16 +565,28 @@
       document.getElementById('createBtn').classList.add('btn-secondary');
       document.getElementById('manualJoinArea').classList.add('hidden');
     }
+
+    const secretInput = document.getElementById('secretWordInput');
+    secretInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !e.isComposing) {
+        e.preventDefault();
+        submitSecretWord();
+      }
+    });
+
     resizeCanvasDisplay();
   });
 
-  window.addEventListener('resize', resizeCanvasDisplay);
+  window.addEventListener('resize', () => {
+    clearTimeout(window.__resizeTimer);
+    window.__resizeTimer = setTimeout(resizeCanvasDisplay, 80);
+  });
 
   function resizeCanvasDisplay() {
     const wrapper = document.getElementById('canvasWrapper');
     if (!wrapper || wrapper.offsetParent === null) return;
-    const w = wrapper.clientWidth - 12;
-    const h = wrapper.clientHeight - 12;
+    const w = Math.max(200, wrapper.clientWidth - 10);
+    const h = Math.max(130, wrapper.clientHeight - 10);
     const ratio = 800 / 500;
     let displayW = w;
     let displayH = w / ratio;
@@ -401,8 +640,7 @@
     if (peer && !peer.destroyed) {
       try { peer.destroy(); } catch (e) {}
     }
-    const opts = { debug: 0 };
-    return customId ? new Peer(customId, opts) : new Peer(opts);
+    return customId ? new Peer(customId, PEER_CONFIG) : new Peer(PEER_CONFIG);
   }
 
   function createRoom() {
@@ -425,9 +663,9 @@
     const openTimeout = setTimeout(() => {
       if (!opened) {
         setLobbyButtonsDisabled(false);
-        setLobbyStatus('서버 응답이 지연됩니다. 다시 눌러주세요.', true);
+        setLobbyStatus('서버 응답이 지연됩니다. 모바일 데이터/와이파이 전환 후 다시 눌러주세요.', true);
       }
-    }, 8000);
+    }, 10000);
 
     peer.on('open', (id) => {
       if (opened) return;
@@ -517,7 +755,7 @@
         setLobbyButtonsDisabled(false);
         setLobbyStatus('방 접속 시간 초과. 방 코드나 방장 상태를 확인하세요.', true);
       }
-    }, 8000);
+    }, 10000);
 
     peer.on('open', (id) => {
       myId = id;
@@ -554,16 +792,38 @@
     document.getElementById('displayRoomCode').textContent = roomCode;
     const newUrl = `${window.location.pathname}?room=${roomCode}`;
     window.history.replaceState({}, '', newUrl);
-    setTimeout(resizeCanvasDisplay, 50);
+    setTimeout(resizeCanvasDisplay, 60);
+    setTimeout(resizeCanvasDisplay, 250);
   }
 
   function copyInviteLink() {
     const url = `${window.location.origin}${window.location.pathname}?room=${roomCode}`;
-    navigator.clipboard.writeText(url).then(() => {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(url).then(() => {
+        showToast('초대 링크가 복사되었습니다! 카톡에 붙여넣기 하세요.');
+      }).catch(() => {
+        fallbackCopy(url);
+      });
+    } else {
+      fallbackCopy(url);
+    }
+  }
+
+  function fallbackCopy(text) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.focus();
+    ta.select();
+    try {
+      document.execCommand('copy');
       showToast('초대 링크가 복사되었습니다! 카톡에 붙여넣기 하세요.');
-    }).catch(() => {
-      prompt('아래 링크를 복사해 카톡에 공유하세요:', url);
-    });
+    } catch (e) {
+      prompt('아래 링크를 복사해 카톡에 공유하세요:', text);
+    }
+    document.body.removeChild(ta);
   }
 
   function handleHostReceive(conn, data) {
@@ -574,7 +834,6 @@
       broadcast({ type: 'SYS_MSG', msg: joinMsg });
       syncState();
     } else if (data.type === 'SET_SECRET_WORD') {
-      // 게스트 출제자가 상단에 한글 정답을 확정한 경우
       const drawer = gameState.players[gameState.drawerIndex];
       if (drawer && drawer.id === conn.peer && gameState.phase === 'picking') {
         startDrawingPhaseOnHost(data.word);
@@ -629,7 +888,6 @@
     updateUI();
   }
 
-  // 게임 시작 -> 첫 출제자가 상단에 한글 정답을 입력하는 단계('picking')로 진입
   function hostStartGame() {
     if (!isHost) return;
     if (gameState.players.length < 2) {
@@ -672,7 +930,11 @@
     syncState();
   }
 
-  // 상단 정답 입력창에서 '정답 확정 & 그리기' 클릭 시
+  function handleSecretWordFormSubmit(e) {
+    e.preventDefault();
+    submitSecretWord();
+  }
+
   function submitSecretWord() {
     const input = document.getElementById('secretWordInput');
     const raw = input.value.trim();
@@ -690,6 +952,7 @@
     }
 
     input.value = '';
+    input.blur();
 
     if (isHost) {
       startDrawingPhaseOnHost(koreanOnly);
@@ -698,7 +961,6 @@
     }
   }
 
-  // 정답 확정 후 실제 그림 그리기(타이머 60초) 시작
   function startDrawingPhaseOnHost(word) {
     if (!isHost) return;
     clearInterval(hostTimer);
@@ -762,7 +1024,6 @@
     addChatMsg(senderName, text);
     broadcast({ type: 'CHAT_MSG', name: senderName, text });
 
-    // 채팅창에 한글 정답이 나오면 메인 화면에 크게 "정답 : OOO" 표시
     if (isPlaying && !isSenderDrawer && normalizedText === gameState.currentWord) {
       clearInterval(hostTimer);
       gameState.phase = 'roundEnd';
@@ -837,10 +1098,12 @@
     const banner = document.getElementById('wordBanner');
     const toolbar = document.getElementById('toolbar');
 
-    // 상단 한글 정답 입력창 표시 제어 (그림 그리기 전 'picking' 단계에서 출제자에게만 노출)
     if (gameState.phase === 'picking' && amIDrawer) {
       setupBar.classList.remove('hidden');
-      setTimeout(() => document.getElementById('secretWordInput').focus(), 50);
+      const secretInput = document.getElementById('secretWordInput');
+      if (document.activeElement !== secretInput) {
+        setTimeout(() => secretInput.focus(), 50);
+      }
     } else {
       setupBar.classList.add('hidden');
     }
@@ -851,11 +1114,11 @@
       toolbar.style.pointerEvents = 'auto';
     } else if (gameState.phase === 'picking') {
       if (amIDrawer) {
-        banner.innerHTML = `먼저 상단에 한글 정답을 적은 뒤 [정답 확정 &amp; 그리기]를 누르세요!`;
+        banner.innerHTML = `상단에 한글 정답을 입력하고 Enter를 누르면 그리기가 시작됩니다!`;
         toolbar.style.opacity = '0.35';
         toolbar.style.pointerEvents = 'none';
       } else {
-        banner.innerHTML = `출제자(<b>${escapeHtml(currentDrawer.name)}</b>)가 상단에 정답을 입력하고 있습니다...`;
+        banner.innerHTML = `출제자(<b>${escapeHtml(currentDrawer.name)}</b>)가 상단에 정답을 입력 중...`;
         toolbar.style.opacity = '0.35';
         toolbar.style.pointerEvents = 'none';
       }
@@ -872,6 +1135,8 @@
     } else {
       banner.innerHTML = `잠시 후 다음 출제자 턴으로 넘어갑니다...`;
     }
+
+    resizeCanvasDisplay();
   }
 
   function canDraw() {
@@ -880,46 +1145,84 @@
     return gameState.phase === 'playing' && currentDrawer && currentDrawer.id === myId;
   }
 
-  function getCanvasPos(e) {
+  function getCanvasPosFromClient(clientX, clientY) {
     const rect = canvas.getBoundingClientRect();
-    const clientX = e.touches ? e.touches[0].clientX : e.clientX;
-    const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+    if (!rect.width || !rect.height) return { x: 0, y: 0 };
+    const normX = (clientX - rect.left) / rect.width;
+    const normY = (clientY - rect.top) / rect.height;
     return {
-      x: Math.round(((clientX - rect.left) / rect.width) * canvas.width),
-      y: Math.round(((clientY - rect.top) / rect.height) * canvas.height)
+      x: Math.max(0, Math.min(canvas.width, Math.round(normX * canvas.width))),
+      y: Math.max(0, Math.min(canvas.height, Math.round(normY * canvas.height)))
     };
   }
 
-  function startDraw(e) {
-    if (!canDraw()) return;
-    e.preventDefault();
+  // PC 마우스 이벤트
+  canvas.addEventListener('mousedown', (e) => {
+    if (e.button !== 0 || !canDraw()) return;
     isDrawing = true;
-    const pos = getCanvasPos(e);
+    const pos = getCanvasPosFromClient(e.clientX, e.clientY);
     lastX = pos.x;
     lastY = pos.y;
     emitDraw(lastX, lastY, lastX, lastY, strokeColor, strokeSize);
-  }
+  });
 
-  function moveDraw(e) {
+  canvas.addEventListener('mousemove', (e) => {
     if (!isDrawing || !canDraw()) return;
-    e.preventDefault();
-    const pos = getCanvasPos(e);
+    const pos = getCanvasPosFromClient(e.clientX, e.clientY);
     emitDraw(lastX, lastY, pos.x, pos.y, strokeColor, strokeSize);
     lastX = pos.x;
     lastY = pos.y;
-  }
+  });
 
-  function endDraw() {
+  window.addEventListener('mouseup', () => {
     isDrawing = false;
+  });
+
+  // 모바일 터치 이벤트 (스크롤/줌 방지 + 정확한 손가락 좌표 계산)
+  canvas.addEventListener('touchstart', (e) => {
+    if (!canDraw()) return;
+    e.preventDefault();
+    if (activeTouchId !== null) return;
+    const touch = e.changedTouches[0];
+    if (!touch) return;
+    activeTouchId = touch.identifier;
+    isDrawing = true;
+    const pos = getCanvasPosFromClient(touch.clientX, touch.clientY);
+    lastX = pos.x;
+    lastY = pos.y;
+    emitDraw(lastX, lastY, lastX, lastY, strokeColor, strokeSize);
+  }, { passive: false });
+
+  canvas.addEventListener('touchmove', (e) => {
+    if (!isDrawing || activeTouchId === null || !canDraw()) return;
+    e.preventDefault();
+    let targetTouch = null;
+    for (let i = 0; i < e.changedTouches.length; i++) {
+      if (e.changedTouches[i].identifier === activeTouchId) {
+        targetTouch = e.changedTouches[i];
+        break;
+      }
+    }
+    if (!targetTouch) return;
+    const pos = getCanvasPosFromClient(targetTouch.clientX, targetTouch.clientY);
+    emitDraw(lastX, lastY, pos.x, pos.y, strokeColor, strokeSize);
+    lastX = pos.x;
+    lastY = pos.y;
+  }, { passive: false });
+
+  function handleTouchEnd(e) {
+    if (activeTouchId === null) return;
+    for (let i = 0; i < e.changedTouches.length; i++) {
+      if (e.changedTouches[i].identifier === activeTouchId) {
+        activeTouchId = null;
+        isDrawing = false;
+        break;
+      }
+    }
   }
 
-  canvas.addEventListener('mousedown', startDraw);
-  canvas.addEventListener('mousemove', moveDraw);
-  window.addEventListener('mouseup', endDraw);
-
-  canvas.addEventListener('touchstart', startDraw, { passive: false });
-  canvas.addEventListener('touchmove', moveDraw, { passive: false });
-  window.addEventListener('touchend', endDraw);
+  canvas.addEventListener('touchend', handleTouchEnd, { passive: false });
+  canvas.addEventListener('touchcancel', handleTouchEnd, { passive: false });
 
   function emitDraw(x1, y1, x2, y2, color, size) {
     const payload = { type: 'DRAW', x1, y1, x2, y2, color, size };
@@ -948,6 +1251,7 @@
 
   function setColor(hex, btn) {
     strokeColor = hex;
+    document.getElementById('eraserBtn').classList.remove('active');
     document.querySelectorAll('.color-btn').forEach(b => b.classList.remove('active'));
     if (btn) btn.classList.add('active');
   }
@@ -960,8 +1264,9 @@
 
   function setEraser(btn) {
     strokeColor = '#ffffff';
-    strokeSize = 24;
+    strokeSize = 26;
     document.querySelectorAll('.color-btn').forEach(b => b.classList.remove('active'));
+    if (btn) btn.classList.add('active');
   }
 
   function clearCanvasBroadcast() {
