@@ -1,10 +1,885 @@
-<!doctype html>
-<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#073b78"><meta name="description" content="한국디벨로퍼협회 KODA 일일동향"><title>KODA 일일동향 | DAILY BRIEFING</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"><link rel="stylesheet" href="style.css"></head>
-<body><div class="topline"><div class="shell"><span>한국디벨로퍼협회 공식 일일동향</span><span id="syncState">자료 연결 확인 중</span></div></div>
-<header class="header"><div class="shell header-inner"><a class="brand" href="./"><img src="koda-logo.png" alt="KODA 한국디벨로퍼협회"><span class="brand-divider"></span><span class="brand-sub">DAILY<br>BRIEFING</span></a><nav><a class="nav-active" href="./">일일동향</a><a href="#archive">날짜별 보기</a><a href="#categories">분야별 보기</a></nav><a class="admin-link" href="admin.html">관리자 <span>↗</span></a></div></header>
-<main class="shell"><section class="hero"><div class="hero-copy"><div class="eyebrow"><span></span> KODA DAILY NEWS</div><h1>오늘의 부동산 개발산업,<br><em>핵심 동향을 한눈에.</em></h1><p>정책과 시장, 건설·금융을 아우르는 KODA 데일리 브리핑</p></div><div class="hero-date"><span>오늘의 일일동향</span><strong id="todayLabel">—</strong><small id="todayCount">뉴스를 불러오고 있습니다</small><div class="date-line"></div><span class="hero-mark">KODA <b>DAILY</b></span></div></section>
-<section class="ticker"><div class="ticker-label">TODAY'S BRIEF</div><div id="tickerText">오늘의 주요 동향을 불러오고 있습니다.</div><span class="ticker-arrow">↗</span></section><section class="date-navigation-wrap"><div class="date-navigation-heading"><span class="section-kicker">DAILY ARCHIVE</span><b>날짜별 일일동향</b></div><nav id="datePagerTop" class="date-pager date-pager-top" aria-label="상단 날짜별 페이지 이동"></nav></section>
-<section class="section-bar" id="categories"><div><span class="section-kicker">BROWSE BY TOPIC</span><h2>분야별 뉴스</h2></div><div class="category-tabs" id="categoryTabs"><button class="selected" data-category="전체">전체</button><button data-category="회원사 소식">회원사 소식</button><button data-category="정책 및 부동산개발업계 동향">정책·개발업계</button><button data-category="기타 소식">기타 소식</button></div></section>
-<section class="main-grid"><div class="primary"><div class="section-title"><div><span class="section-kicker">LATEST STORIES</span><h2 id="listTitle">최신 일일동향</h2></div><div class="result-tools"><span id="resultCount">0건</span><select id="sort"><option value="new">최신순</option><option value="old">과거순</option></select></div></div><div id="featured"></div><div class="search-row"><label class="searchbox"><span>⌕</span><input id="search" type="search" placeholder="뉴스 제목, 내용, 언론사 검색"></label><button id="resetFilters" class="reset-btn">필터 초기화</button></div><div id="newsList" class="story-list"></div><nav id="datePagerBottom" class="date-pager" aria-label="날짜별 페이지 이동"></nav><div id="empty" class="empty" hidden><b>해당 조건의 뉴스가 없습니다.</b><span>날짜나 분야 필터를 변경해 주세요.</span></div></div>
-<aside class="sidebar"><section class="side-panel" id="archive"><div class="side-heading"><span class="section-kicker">NEWS ARCHIVE</span><h3>날짜별 일일동향</h3></div><label class="date-label" for="dateFilter">조회할 날짜</label><input id="dateFilter" type="date"><button id="clearDate" class="wide-light">전체 날짜 보기</button><div class="archive-list" id="archiveList"></div></section><section class="side-panel"><div class="side-heading"><span class="section-kicker">TOPIC INDEX</span><h3>분야별 기사 현황</h3></div><div id="categoryStats" class="topic-list"></div></section><section class="side-brand"><img src="koda-symbol.png" alt=""><span>DEVELOPMENT<br>INDUSTRY INSIGHT</span><b>대한민국 부동산 개발산업의 흐름을 읽다.</b><small>KOREA ASSOCIATION OF REAL ESTATE DEVELOPMENT</small></section></aside></section>
-<div class="source-note"><span class="source-dot"></span><span id="sourceNote">협회 일일동향 자료를 기준으로 제공합니다.</span></div></main><footer><div class="shell footer-inner"><img src="koda-logo.png" alt="KODA"><span>한국디벨로퍼협회 <b>DAILY BRIEFING</b></span><small>본 페이지의 기사 제목 및 요약은 정보 제공을 위한 것이며, 상세 내용은 각 원문 출처를 확인해 주세요.</small></div></footer><script src="app.js"></script></body></html>
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>4인 실시간 캐치마인드 🎨</title>
+  <meta property="og:title" content="🎨 4인 실시간 캐치마인드" />
+  <meta property="og:description" content="링크 클릭하고 바로 입장! 그림 그리고 정답 맞히기 한판!" />
+  <meta property="og:type" content="website" />
+  <script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
+  <style>
+    :root {
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #cbd5e1;
+      --success: #16a34a;
+      --danger: #dc2626;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Malgun Gothic", sans-serif; }
+    body { background: var(--bg); color: var(--text); height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
+
+    /* 로비 화면 */
+    #lobby {
+      flex: 1; display: flex; align-items: center; justify-content: center; padding: 16px;
+    }
+    .lobby-box {
+      background: var(--card); width: 100%; max-width: 400px; padding: 28px 24px;
+      border-radius: 16px; box-shadow: 0 10px 25px rgba(0,0,0,0.08); text-align: center;
+    }
+    .lobby-box h1 { font-size: 1.6rem; margin-bottom: 6px; }
+    .lobby-box p { color: var(--muted); font-size: 0.9rem; margin-bottom: 20px; }
+    .input-group { margin-bottom: 12px; text-align: left; }
+    .input-group label { display: block; font-size: 0.8rem; font-weight: 600; margin-bottom: 4px; color: var(--muted); }
+    input[type="text"] {
+      width: 100%; padding: 12px; border: 1.5px solid var(--border); border-radius: 10px;
+      font-size: 1rem; outline: none; transition: border-color 0.2s;
+    }
+    input[type="text"]:focus { border-color: var(--primary); }
+    .btn {
+      width: 100%; padding: 13px; border: none; border-radius: 10px; font-size: 1rem;
+      font-weight: 700; cursor: pointer; transition: 0.15s; margin-top: 6px;
+    }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-dark); }
+    .btn-secondary { background: #e2e8f0; color: var(--text); }
+    .btn-secondary:hover:not(:disabled) { background: #cbd5e1; }
+    .divider { margin: 16px 0; font-size: 0.8rem; color: var(--muted); }
+    .status-note { margin-top: 12px; font-size: 0.8rem; color: var(--muted); min-height: 18px; }
+    .hidden { display: none !important; }
+
+    /* 게임 화면 레이아웃 */
+    #game { flex: 1; display: flex; flex-direction: column; max-width: 900px; width: 100%; margin: 0 auto; height: 100dvh; }
+
+    /* 상단 헤더 */
+    .top-bar {
+      background: var(--card); padding: 8px 12px; border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-shrink: 0;
+    }
+    .room-info { display: flex; align-items: center; gap: 6px; font-size: 0.85rem; font-weight: 700; }
+    .copy-btn {
+      background: #eff6ff; color: var(--primary); border: 1px solid #bfdbfe;
+      padding: 5px 10px; border-radius: 8px; font-size: 0.8rem; font-weight: 700; cursor: pointer;
+    }
+    .timer-badge {
+      background: #fef2f2; color: var(--danger); font-weight: 800; padding: 4px 10px;
+      border-radius: 20px; font-size: 0.9rem; min-width: 60px; text-align: center;
+    }
+    .start-btn {
+      background: var(--success); color: #fff; border: none; padding: 6px 12px;
+      border-radius: 8px; font-size: 0.85rem; font-weight: 700; cursor: pointer;
+    }
+
+    /* 플레이어 4인 현황판 */
+    .players-bar {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
+      padding: 6px 10px; background: #e2e8f0; flex-shrink: 0;
+    }
+    .player-card {
+      background: var(--card); padding: 6px 8px; border-radius: 8px; text-align: center;
+      border: 2px solid transparent; font-size: 0.8rem; overflow: hidden;
+    }
+    .player-card.drawer { border-color: var(--primary); background: #eff6ff; }
+    .player-card.empty { opacity: 0.45; background: #f8fafc; }
+    .p-name { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .p-score { color: var(--primary); font-weight: 800; font-size: 0.85rem; }
+
+    /* 제시어 배너 */
+    .word-banner {
+      background: #1e293b; color: #fff; text-align: center; padding: 7px;
+      font-size: 0.95rem; font-weight: 700; letter-spacing: 0.5px; flex-shrink: 0;
+    }
+    .word-highlight { color: #fde047; font-size: 1.1rem; margin-left: 6px; }
+
+    /* 캔버스 영역 */
+    .canvas-wrapper {
+      position: relative; flex: 1; background: #ffffff; display: flex;
+      align-items: center; justify-content: center; overflow: hidden; min-height: 200px;
+    }
+    canvas {
+      background: #fff; touch-action: none; cursor: crosshair;
+      box-shadow: 0 0 0 1px var(--border);
+    }
+
+    /* 그리기 도구 모음 */
+    .toolbar {
+      background: #f8fafc; padding: 6px 10px; border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border); display: flex; align-items: center;
+      justify-content: space-between; gap: 6px; flex-wrap: wrap; flex-shrink: 0;
+    }
+    .colors { display: flex; gap: 6px; align-items: center; }
+    .color-btn {
+      width: 24px; height: 24px; border-radius: 50%; border: 2px solid #fff;
+      box-shadow: 0 0 0 1px #94a3b8; cursor: pointer;
+    }
+    .color-btn.active { transform: scale(1.2); box-shadow: 0 0 0 2px var(--text); }
+    .tools-right { display: flex; gap: 6px; align-items: center; }
+    .tool-btn {
+      padding: 4px 9px; border-radius: 6px; border: 1px solid var(--border);
+      background: #fff; font-size: 0.78rem; font-weight: 600; cursor: pointer;
+    }
+    .tool-btn.active { background: var(--text); color: #fff; border-color: var(--text); }
+
+    /* 채팅 영역 */
+    .chat-section {
+      height: 175px; background: var(--card); display: flex; flex-direction: column; flex-shrink: 0;
+    }
+    .chat-messages {
+      flex: 1; overflow-y: auto; padding: 8px 12px; font-size: 0.88rem;
+      display: flex; flex-direction: column; gap: 4px;
+    }
+    .msg-sys { color: var(--primary); font-weight: 700; font-size: 0.83rem; }
+    .msg-correct { color: var(--success); font-weight: 800; background: #f0fdf4; padding: 3px 6px; border-radius: 6px; }
+    .msg-user b { color: #334155; margin-right: 4px; }
+    .chat-input-form {
+      display: flex; border-top: 1px solid var(--border); padding: 6px; gap: 6px; background: #f8fafc;
+    }
+    .chat-input-form input { padding: 8px 10px; font-size: 0.9rem; border-radius: 8px; }
+    .chat-input-form button {
+      padding: 0 16px; background: var(--primary); color: #fff; border: none;
+      border-radius: 8px; font-weight: 700; cursor: pointer; flex-shrink: 0;
+    }
+
+    /* 알림 토스트 */
+    #toast {
+      position: fixed; top: 60px; left: 50%; transform: translateX(-50%);
+      background: rgba(15, 23, 42, 0.92); color: #fff; padding: 10px 18px;
+      border-radius: 20px; font-size: 0.88rem; font-weight: 600; z-index: 999;
+      pointer-events: none; opacity: 0; transition: opacity 0.25s;
+    }
+    #toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+
+  <div id="toast">알림 메시지</div>
+
+  <!-- 1. 로비 화면 -->
+  <div id="lobby">
+    <div class="lobby-box">
+      <h1>🎨 4인 캐치마인드</h1>
+      <p>카톡 링크로 친구들과 실시간 그림 퀴즈!</p>
+
+      <div class="input-group">
+        <label>내 닉네임</label>
+        <input type="text" id="nicknameInput" placeholder="닉네임 입력 (예: 봉현)" maxlength="8" />
+      </div>
+
+      <!-- 초대 링크(?room=XXXX)로 들어온 경우 표시 -->
+      <div id="inviteJoinArea" class="hidden">
+        <button type="button" class="btn btn-primary" id="inviteJoinBtn" onclick="joinInvitedRoom()">🚀 초대받은 방 바로 입장하기</button>
+        <div class="divider">또는 새 방 만들기</div>
+      </div>
+
+      <button type="button" class="btn btn-primary" id="createBtn" onclick="createRoom()">🏠 새 방 만들기 (방 코드 자동생성)</button>
+
+      <div id="manualJoinArea">
+        <div class="divider">이미 생성된 방 코드로 입장</div>
+        <div class="input-group">
+          <input type="text" id="roomCodeInput" placeholder="친구에게 받은 4자리 방 코드" maxlength="6" style="text-transform:uppercase;" />
+        </div>
+        <button type="button" class="btn btn-secondary" id="joinManualBtn" onclick="joinManualRoom()">코드로 입장하기</button>
+      </div>
+
+      <div class="status-note" id="lobbyStatus"></div>
+    </div>
+  </div>
+
+  <!-- 2. 게임 화면 -->
+  <div id="game" class="hidden">
+    <div class="top-bar">
+      <div class="room-info">
+        <span>방: <b id="displayRoomCode">----</b></span>
+        <button type="button" class="copy-btn" onclick="copyInviteLink()">🔗 카톡 초대링크 복사</button>
+      </div>
+      <div style="display:flex; align-items:center; gap:6px;">
+        <span class="timer-badge" id="timerDisplay">대기중</span>
+        <button type="button" class="start-btn hidden" id="startGameBtn" onclick="hostStartGame()">게임 시작</button>
+      </div>
+    </div>
+
+    <!-- 4인 플레이어 슬롯 -->
+    <div class="players-bar" id="playersBar"></div>
+
+    <!-- 제시어 안내 -->
+    <div class="word-banner" id="wordBanner">
+      친구들을 기다리는 중입니다 (최대 4명)
+    </div>
+
+    <!-- 그림판 -->
+    <div class="canvas-wrapper" id="canvasWrapper">
+      <canvas id="drawCanvas" width="800" height="500"></canvas>
+    </div>
+
+    <!-- 그리기 도구 -->
+    <div class="toolbar" id="toolbar">
+      <div class="colors">
+        <button type="button" class="color-btn active" style="background:#0f172a;" onclick="setColor('#0f172a', this)"></button>
+        <button type="button" class="color-btn" style="background:#ef4444;" onclick="setColor('#ef4444', this)"></button>
+        <button type="button" class="color-btn" style="background:#f97316;" onclick="setColor('#f97316', this)"></button>
+        <button type="button" class="color-btn" style="background:#eab308;" onclick="setColor('#eab308', this)"></button>
+        <button type="button" class="color-btn" style="background:#22c55e;" onclick="setColor('#22c55e', this)"></button>
+        <button type="button" class="color-btn" style="background:#3b82f6;" onclick="setColor('#3b82f6', this)"></button>
+        <button type="button" class="color-btn" style="background:#a855f7;" onclick="setColor('#a855f7', this)"></button>
+      </div>
+      <div class="tools-right">
+        <button type="button" class="tool-btn active" id="sizeS" onclick="setSize(4, this)">얇게</button>
+        <button type="button" class="tool-btn" id="sizeM" onclick="setSize(10, this)">중간</button>
+        <button type="button" class="tool-btn" id="sizeL" onclick="setSize(20, this)">굵게</button>
+        <button type="button" class="tool-btn" onclick="setEraser(this)">지우개</button>
+        <button type="button" class="tool-btn" style="color:#dc2626;" onclick="clearCanvasBroadcast()">전체삭제</button>
+      </div>
+    </div>
+
+    <!-- 실시간 채팅 & 정답 입력 -->
+    <div class="chat-section">
+      <div class="chat-messages" id="chatMessages"></div>
+      <form class="chat-input-form" onsubmit="sendChat(event)">
+        <input type="text" id="chatInput" placeholder="정답 또는 채팅을 입력하세요..." autocomplete="off" />
+        <button type="submit">전송</button>
+      </form>
+    </div>
+  </div>
+
+<script>
+  const WORDS = [
+    "사과", "바나나", "수박", "딸기", "포도", "파인애플", "붕어빵", "떡볶이", "김밥", "라면",
+    "치킨", "피자", "햄버거", "아이스크림", "케이크", "커피", "계란후라이", "삼겹살", "만두", "짜장면",
+    "강아지", "고양이", "호랑이", "사자", "코끼리", "기린", "펭귄", "토끼", "거북이", "원숭이",
+    "돌고래", "상어", "문어", "나비", "꿀벌", "개구리", "공룡", "판다", "다람쥐", "부엉이",
+    "자동차", "비행기", "자전거", "기차", "지하철", "헬리콥터", "우주선", "배", "오토바이", "소방차",
+    "스마트폰", "노트북", "텔레비전", "카메라", "냉장고", "세탁기", "선풍기", "우산", "안경", "시계",
+    "가위", "칫솔", "거울", "열쇠", "지갑", "모자", "운동화", "가방", "연필", "책",
+    "해바라기", "선인장", "소나무", "무지개", "번개", "눈사람", "화산", "바다", "달", "태양",
+    "축구", "야구", "농구", "수영", "스키", "골프", "태권도", "낚시", "캠핑", "등산",
+    "경찰관", "소방관", "의사", "요리사", "우주비행사", "마법사", "로봇", "유령", "산타클로스", "인어공주",
+    "에펠탑", "피라미드", "이글루", "성", "병원", "학교", "놀이공원", "영화관", "편의점", "화장실",
+    "박수", "하품", "눈물", "콧수염", "왕관", "다이아몬드", "보물상자", "폭탄", "풍선", "기타"
+  ];
+
+  let peer = null;
+  let isHost = false;
+  let myId = '';
+  let myName = '';
+  let roomCode = '';
+  let connections = {};
+  let hostConn = null;
+
+  let gameState = {
+    players: [],
+    status: 'waiting',
+    drawerIndex: -1,
+    currentWord: '',
+    timeLeft: 60,
+    round: 0
+  };
+
+  let usedWords = [];
+  let hostTimer = null;
+
+  const canvas = document.getElementById('drawCanvas');
+  const ctx = canvas.getContext('2d');
+  let isDrawing = false;
+  let lastX = 0, lastY = 0;
+  let strokeColor = '#0f172a';
+  let strokeSize = 4;
+
+  window.addEventListener('DOMContentLoaded', () => {
+    const params = new URLSearchParams(window.location.search);
+    const inviteCode = params.get('room');
+    const savedName = localStorage.getItem('cm_nickname');
+    if (savedName) document.getElementById('nicknameInput').value = savedName;
+
+    if (inviteCode) {
+      roomCode = inviteCode.toUpperCase();
+      document.getElementById('inviteJoinArea').classList.remove('hidden');
+      document.getElementById('createBtn').classList.remove('btn-primary');
+      document.getElementById('createBtn').classList.add('btn-secondary');
+      document.getElementById('manualJoinArea').classList.add('hidden');
+    }
+    resizeCanvasDisplay();
+  });
+
+  window.addEventListener('resize', resizeCanvasDisplay);
+
+  function resizeCanvasDisplay() {
+    const wrapper = document.getElementById('canvasWrapper');
+    if (!wrapper || wrapper.offsetParent === null) return;
+    const w = wrapper.clientWidth - 12;
+    const h = wrapper.clientHeight - 12;
+    const ratio = 800 / 500;
+    let displayW = w;
+    let displayH = w / ratio;
+    if (displayH > h) {
+      displayH = h;
+      displayW = h * ratio;
+    }
+    canvas.style.width = `${Math.floor(displayW)}px`;
+    canvas.style.height = `${Math.floor(displayH)}px`;
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2500);
+  }
+
+  function setLobbyStatus(msg, isError = false) {
+    const el = document.getElementById('lobbyStatus');
+    el.textContent = msg;
+    el.style.color = isError ? '#dc2626' : '#64748b';
+  }
+
+  function setLobbyButtonsDisabled(disabled) {
+    ['createBtn', 'joinManualBtn', 'inviteJoinBtn'].forEach(id => {
+      const btn = document.getElementById(id);
+      if (btn) btn.disabled = disabled;
+    });
+  }
+
+  function getNickname() {
+    let val = document.getElementById('nicknameInput').value.trim();
+    if (!val) {
+      val = '플레이어' + Math.floor(10 + Math.random() * 89);
+      document.getElementById('nicknameInput').value = val;
+      showToast(`닉네임이 '${val}'(으)로 자동 설정되었습니다.`);
+    }
+    localStorage.setItem('cm_nickname', val);
+    return val;
+  }
+
+  function generateRoomCode() {
+    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    let code = '';
+    for (let i = 0; i < 4; i++) code += chars[Math.floor(Math.random() * chars.length)];
+    return code;
+  }
+
+  function initPeerInstance(customId = null) {
+    if (peer && !peer.destroyed) {
+      try { peer.destroy(); } catch (e) {}
+    }
+    const opts = { debug: 0 };
+    return customId ? new Peer(customId, opts) : new Peer(opts);
+  }
+
+  // 1. 방 만들기 (Host)
+  function createRoom() {
+    if (typeof Peer === 'undefined') {
+      setLobbyStatus('연결 라이브러리(PeerJS) 로딩 실패. 새로고침 후 다시 시도해주세요.', true);
+      showToast('PeerJS 스크립트를 불러오지 못했습니다.');
+      return;
+    }
+
+    const nick = getNickname();
+    myName = nick;
+    isHost = true;
+    roomCode = generateRoomCode();
+    const peerId = `KODA-CM-${roomCode}`;
+
+    setLobbyButtonsDisabled(true);
+    setLobbyStatus(`방(${roomCode}) 서버 연결 중...`);
+    showToast('방을 만드는 중입니다...');
+
+    let opened = false;
+    peer = initPeerInstance(peerId);
+
+    const openTimeout = setTimeout(() => {
+      if (!opened) {
+        setLobbyButtonsDisabled(false);
+        setLobbyStatus('서버 응답이 지연됩니다. 다시 눌러주세요.', true);
+      }
+    }, 8000);
+
+    peer.on('open', (id) => {
+      if (opened) return;
+      opened = true;
+      clearTimeout(openTimeout);
+      myId = id;
+      gameState.players = [{ id: myId, name: myName, score: 0 }];
+      setLobbyButtonsDisabled(false);
+      setLobbyStatus('');
+      enterGameUI();
+      addSystemMsg(`방(${roomCode})이 생성되었습니다! [카톡 초대링크 복사]를 눌러 친구를 초대하세요.`);
+      updateUI();
+    });
+
+    peer.on('connection', (conn) => {
+      conn.on('open', () => {
+        if (gameState.players.length >= 4) {
+          conn.send({ type: 'ERROR', msg: '방 정원(4명)이 가득 찼습니다.' });
+          setTimeout(() => conn.close(), 500);
+          return;
+        }
+        connections[conn.peer] = conn;
+      });
+
+      conn.on('data', (data) => handleHostReceive(conn, data));
+
+      conn.on('close', () => {
+        const leftPlayer = gameState.players.find(p => p.id === conn.peer);
+        delete connections[conn.peer];
+        gameState.players = gameState.players.filter(p => p.id !== conn.peer);
+        if (leftPlayer) {
+          broadcast({ type: 'SYS_MSG', msg: `${leftPlayer.name}님이 퇴장했습니다.` });
+          addSystemMsg(`${leftPlayer.name}님이 퇴장했습니다.`);
+        }
+        if (gameState.status === 'playing') {
+          const currentDrawer = gameState.players[gameState.drawerIndex];
+          if (!currentDrawer || (leftPlayer && leftPlayer.id === currentDrawer.id)) {
+            nextRound(true);
+          }
+        }
+        syncState();
+      });
+    });
+
+    peer.on('error', (err) => {
+      clearTimeout(openTimeout);
+      setLobbyButtonsDisabled(false);
+      if (err.type === 'unavailable-id') {
+        createRoom();
+      } else {
+        setLobbyStatus(`연결 오류 (${err.type}). 다시 시도해주세요.`, true);
+        showToast('연결 오류: ' + err.type);
+      }
+    });
+  }
+
+  // 2. 방 입장하기 (Guest)
+  function joinInvitedRoom() {
+    connectToRoom(roomCode);
+  }
+
+  function joinManualRoom() {
+    const code = document.getElementById('roomCodeInput').value.trim().toUpperCase();
+    if (code.length < 4) {
+      setLobbyStatus('4자리 방 코드를 입력해주세요.', true);
+      showToast('방 코드 4자리를 입력해주세요.');
+      return;
+    }
+    roomCode = code;
+    connectToRoom(roomCode);
+  }
+
+  function connectToRoom(code) {
+    if (typeof Peer === 'undefined') {
+      setLobbyStatus('연결 라이브러리(PeerJS) 로딩 실패. 새로고침해주세요.', true);
+      return;
+    }
+
+    const nick = getNickname();
+    myName = nick;
+    isHost = false;
+
+    setLobbyButtonsDisabled(true);
+    setLobbyStatus(`${code} 방에 접속 중...`);
+
+    let connected = false;
+    peer = initPeerInstance();
+
+    const joinTimeout = setTimeout(() => {
+      if (!connected) {
+        setLobbyButtonsDisabled(false);
+        setLobbyStatus('방 접속 시간 초과. 방 코드나 방장 상태를 확인하세요.', true);
+      }
+    }, 8000);
+
+    peer.on('open', (id) => {
+      myId = id;
+      const hostPeerId = `KODA-CM-${code}`;
+      hostConn = peer.connect(hostPeerId, { reliable: true });
+
+      hostConn.on('open', () => {
+        connected = true;
+        clearTimeout(joinTimeout);
+        setLobbyButtonsDisabled(false);
+        setLobbyStatus('');
+        hostConn.send({ type: 'JOIN', name: myName });
+        enterGameUI();
+      });
+
+      hostConn.on('data', (data) => handleGuestReceive(data));
+
+      hostConn.on('close', () => {
+        showToast('방장과의 연결이 종료되었습니다.');
+        setTimeout(() => location.href = location.pathname, 1500);
+      });
+    });
+
+    peer.on('error', (err) => {
+      clearTimeout(joinTimeout);
+      setLobbyButtonsDisabled(false);
+      setLobbyStatus(`방을 찾을 수 없습니다 (${err.type}).`, true);
+      showToast('방을 찾을 수 없습니다. 코드를 확인해주세요.');
+    });
+  }
+
+  function enterGameUI() {
+    document.getElementById('lobby').classList.add('hidden');
+    document.getElementById('game').classList.remove('hidden');
+    document.getElementById('displayRoomCode').textContent = roomCode;
+    const newUrl = `${window.location.pathname}?room=${roomCode}`;
+    window.history.replaceState({}, '', newUrl);
+    setTimeout(resizeCanvasDisplay, 50);
+  }
+
+  function copyInviteLink() {
+    const url = `${window.location.origin}${window.location.pathname}?room=${roomCode}`;
+    navigator.clipboard.writeText(url).then(() => {
+      showToast('초대 링크가 복사되었습니다! 카톡에 붙여넣기 하세요.');
+    }).catch(() => {
+      prompt('아래 링크를 복사해 카톡에 공유하세요:', url);
+    });
+  }
+
+  function handleHostReceive(conn, data) {
+    if (data.type === 'JOIN') {
+      gameState.players.push({ id: conn.peer, name: data.name, score: 0 });
+      const joinMsg = `🎉 ${data.name}님이 입장했습니다! (${gameState.players.length}/4명)`;
+      addSystemMsg(joinMsg);
+      broadcast({ type: 'SYS_MSG', msg: joinMsg });
+      syncState();
+    } else if (data.type === 'DRAW' || data.type === 'CLEAR') {
+      drawFromData(data);
+      broadcast(data, conn.peer);
+    } else if (data.type === 'CHAT') {
+      processChatOnHost(conn.peer, data.name, data.text);
+    }
+  }
+
+  function handleGuestReceive(data) {
+    if (data.type === 'ERROR') {
+      alert(data.msg);
+      location.href = location.pathname;
+    } else if (data.type === 'STATE') {
+      gameState = data.state;
+      updateUI();
+    } else if (data.type === 'DRAW' || data.type === 'CLEAR') {
+      drawFromData(data);
+    } else if (data.type === 'CHAT_MSG') {
+      addChatMsg(data.name, data.text);
+    } else if (data.type === 'SYS_MSG') {
+      addSystemMsg(data.msg);
+    } else if (data.type === 'CORRECT_MSG') {
+      addCorrectMsg(data.msg);
+    }
+  }
+
+  function broadcast(payload, excludeId = null) {
+    Object.values(connections).forEach(conn => {
+      if (conn.open && conn.peer !== excludeId) {
+        conn.send(payload);
+      }
+    });
+  }
+
+  function syncState() {
+    Object.values(connections).forEach(conn => {
+      if (!conn.open) return;
+      const drawer = gameState.players[gameState.drawerIndex];
+      const isRecipientDrawer = drawer && drawer.id === conn.peer;
+      const safeState = {
+        ...gameState,
+        currentWord: isRecipientDrawer ? gameState.currentWord : '●'.repeat(gameState.currentWord.length)
+      };
+      conn.send({ type: 'STATE', state: safeState });
+    });
+    updateUI();
+  }
+
+  function hostStartGame() {
+    if (!isHost) return;
+    if (gameState.players.length < 2) {
+      showToast('최소 2명 이상 모여야 시작할 수 있습니다!');
+      return;
+    }
+    gameState.players.forEach(p => p.score = 0);
+    gameState.drawerIndex = -1;
+    gameState.round = 0;
+    usedWords = [];
+    nextRound();
+  }
+
+  function nextRound(skipDelay = false) {
+    if (!isHost) return;
+    clearInterval(hostTimer);
+
+    if (gameState.players.length < 2) {
+      gameState.status = 'waiting';
+      gameState.currentWord = '';
+      syncState();
+      return;
+    }
+
+    gameState.round++;
+    gameState.drawerIndex = (gameState.drawerIndex + 1) % gameState.players.length;
+    gameState.status = 'playing';
+    gameState.timeLeft = 60;
+
+    let candidates = WORDS.filter(w => !usedWords.includes(w));
+    if (candidates.length === 0) { usedWords = []; candidates = WORDS; }
+    const picked = candidates[Math.floor(Math.random() * candidates.length)];
+    usedWords.push(picked);
+    gameState.currentWord = picked;
+
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    broadcast({ type: 'CLEAR' });
+
+    const drawer = gameState.players[gameState.drawerIndex];
+    const startMsg = `🖌️ [${gameState.round}라운드] '${drawer.name}'님이 그림을 그립니다!`;
+    addSystemMsg(startMsg);
+    broadcast({ type: 'SYS_MSG', msg: startMsg });
+
+    syncState();
+
+    hostTimer = setInterval(() => {
+      gameState.timeLeft--;
+      if (gameState.timeLeft <= 0) {
+        clearInterval(hostTimer);
+        const timeoutMsg = `⏰ 시간 초과! 정답은 [${gameState.currentWord}] 였습니다.`;
+        addCorrectMsg(timeoutMsg);
+        broadcast({ type: 'CORRECT_MSG', msg: timeoutMsg });
+        gameState.status = 'roundEnd';
+        syncState();
+        setTimeout(() => nextRound(), 3000);
+      } else {
+        syncState();
+      }
+    }, 1000);
+  }
+
+  function sendChat(e) {
+    e.preventDefault();
+    const input = document.getElementById('chatInput');
+    const text = input.value.trim();
+    if (!text) return;
+    input.value = '';
+
+    if (isHost) {
+      processChatOnHost(myId, myName, text);
+    } else if (hostConn && hostConn.open) {
+      hostConn.send({ type: 'CHAT', name: myName, text });
+    }
+  }
+
+  function processChatOnHost(senderId, senderName, text) {
+    const drawer = gameState.players[gameState.drawerIndex];
+    const isPlaying = gameState.status === 'playing';
+    const isSenderDrawer = drawer && drawer.id === senderId;
+
+    if (isPlaying && isSenderDrawer && text.replace(/\s+/g, '') === gameState.currentWord) {
+      if (senderId === myId) showToast('출제자는 정답을 입력할 수 없습니다!');
+      return;
+    }
+
+    addChatMsg(senderName, text);
+    broadcast({ type: 'CHAT_MSG', name: senderName, text });
+
+    if (isPlaying && !isSenderDrawer && text.replace(/\s+/g, '') === gameState.currentWord) {
+      clearInterval(hostTimer);
+      gameState.status = 'roundEnd';
+
+      const winner = gameState.players.find(p => p.id === senderId);
+      if (winner) winner.score += 10;
+      if (drawer) drawer.score += 5;
+
+      const winMsg = `🎊 정답! '${senderName}'님이 [${gameState.currentWord}]를 맞혔습니다! (+10점)`;
+      addCorrectMsg(winMsg);
+      broadcast({ type: 'CORRECT_MSG', msg: winMsg });
+      syncState();
+
+      setTimeout(() => nextRound(), 3000);
+    }
+  }
+
+  function updateUI() {
+    const bar = document.getElementById('playersBar');
+    bar.innerHTML = '';
+    const currentDrawer = gameState.players[gameState.drawerIndex];
+
+    for (let i = 0; i < 4; i++) {
+      const p = gameState.players[i];
+      const div = document.createElement('div');
+      if (p) {
+        const isD = gameState.status === 'playing' && currentDrawer && currentDrawer.id === p.id;
+        div.className = `player-card ${isD ? 'drawer' : ''}`;
+        div.innerHTML = `
+          <div class="p-name">${isD ? '🖌️ ' : ''}${escapeHtml(p.name)}</div>
+          <div class="p-score">${p.score}점</div>
+        `;
+      } else {
+        div.className = 'player-card empty';
+        div.innerHTML = `<div class="p-name">빈 자리</div><div class="p-score">-</div>`;
+      }
+      bar.appendChild(div);
+    }
+
+    const startBtn = document.getElementById('startGameBtn');
+    if (isHost && gameState.status === 'waiting') {
+      startBtn.classList.remove('hidden');
+    } else {
+      startBtn.classList.add('hidden');
+    }
+
+    const timerEl = document.getElementById('timerDisplay');
+    timerEl.textContent = gameState.status === 'playing' ? `${gameState.timeLeft}초` : '대기중';
+
+    const banner = document.getElementById('wordBanner');
+    const toolbar = document.getElementById('toolbar');
+    const amIDrawer = gameState.status === 'playing' && currentDrawer && currentDrawer.id === myId;
+
+    if (gameState.status === 'waiting') {
+      banner.innerHTML = `친구들을 기다리는 중입니다 (${gameState.players.length}/4명)`;
+      toolbar.style.opacity = '1';
+      toolbar.style.pointerEvents = 'auto';
+    } else if (amIDrawer) {
+      banner.innerHTML = `당신이 출제자입니다! 제시어: <span class="word-highlight">${gameState.currentWord}</span>`;
+      toolbar.style.opacity = '1';
+      toolbar.style.pointerEvents = 'auto';
+    } else if (gameState.status === 'playing') {
+      banner.innerHTML = `출제자: <b>${escapeHtml(currentDrawer.name)}</b> | 글자수: <span class="word-highlight">${gameState.currentWord} (${gameState.currentWord.length}글자)</span>`;
+      toolbar.style.opacity = '0.35';
+      toolbar.style.pointerEvents = 'none';
+    } else {
+      banner.innerHTML = `잠시 후 다음 라운드가 시작됩니다...`;
+    }
+  }
+
+  function canDraw() {
+    if (gameState.status === 'waiting') return true;
+    const currentDrawer = gameState.players[gameState.drawerIndex];
+    return gameState.status === 'playing' && currentDrawer && currentDrawer.id === myId;
+  }
+
+  function getCanvasPos(e) {
+    const rect = canvas.getBoundingClientRect();
+    const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+    const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+    return {
+      x: Math.round(((clientX - rect.left) / rect.width) * canvas.width),
+      y: Math.round(((clientY - rect.top) / rect.height) * canvas.height)
+    };
+  }
+
+  function startDraw(e) {
+    if (!canDraw()) return;
+    e.preventDefault();
+    isDrawing = true;
+    const pos = getCanvasPos(e);
+    lastX = pos.x;
+    lastY = pos.y;
+    emitDraw(lastX, lastY, lastX, lastY, strokeColor, strokeSize);
+  }
+
+  function moveDraw(e) {
+    if (!isDrawing || !canDraw()) return;
+    e.preventDefault();
+    const pos = getCanvasPos(e);
+    emitDraw(lastX, lastY, pos.x, pos.y, strokeColor, strokeSize);
+    lastX = pos.x;
+    lastY = pos.y;
+  }
+
+  function endDraw() {
+    isDrawing = false;
+  }
+
+  canvas.addEventListener('mousedown', startDraw);
+  canvas.addEventListener('mousemove', moveDraw);
+  window.addEventListener('mouseup', endDraw);
+
+  canvas.addEventListener('touchstart', startDraw, { passive: false });
+  canvas.addEventListener('touchmove', moveDraw, { passive: false });
+  window.addEventListener('touchend', endDraw);
+
+  function emitDraw(x1, y1, x2, y2, color, size) {
+    const payload = { type: 'DRAW', x1, y1, x2, y2, color, size };
+    drawFromData(payload);
+    if (isHost) {
+      broadcast(payload);
+    } else if (hostConn && hostConn.open) {
+      hostConn.send(payload);
+    }
+  }
+
+  function drawFromData(d) {
+    if (d.type === 'CLEAR') {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      return;
+    }
+    ctx.beginPath();
+    ctx.strokeStyle = d.color;
+    ctx.lineWidth = d.size;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.moveTo(d.x1, d.y1);
+    ctx.lineTo(d.x2, d.y2);
+    ctx.stroke();
+  }
+
+  function setColor(hex, btn) {
+    strokeColor = hex;
+    document.querySelectorAll('.color-btn').forEach(b => b.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+  }
+
+  function setSize(size, btn) {
+    strokeSize = size;
+    ['sizeS', 'sizeM', 'sizeL'].forEach(id => document.getElementById(id).classList.remove('active'));
+    btn.classList.add('active');
+  }
+
+  function setEraser(btn) {
+    strokeColor = '#ffffff';
+    strokeSize = 24;
+    document.querySelectorAll('.color-btn').forEach(b => b.classList.remove('active'));
+  }
+
+  function clearCanvasBroadcast() {
+    if (!canDraw()) return;
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    const payload = { type: 'CLEAR' };
+    if (isHost) broadcast(payload);
+    else if (hostConn && hostConn.open) hostConn.send(payload);
+  }
+
+  function addChatMsg(name, text) {
+    const box = document.getElementById('chatMessages');
+    const div = document.createElement('div');
+    div.className = 'msg-user';
+    div.innerHTML = `<b>${escapeHtml(name)}:</b> ${escapeHtml(text)}`;
+    box.appendChild(div);
+    box.scrollTop = box.scrollHeight;
+  }
+
+  function addSystemMsg(msg) {
+    const box = document.getElementById('chatMessages');
+    const div = document.createElement('div');
+    div.className = 'msg-sys';
+    div.textContent = msg;
+    box.appendChild(div);
+    box.scrollTop = box.scrollHeight;
+  }
+
+  function addCorrectMsg(msg) {
+    const box = document.getElementById('chatMessages');
+    const div = document.createElement('div');
+    div.className = 'msg-correct';
+    div.textContent = msg;
+    box.appendChild(div);
+    box.scrollTop = box.scrollHeight;
+  }
+
+  function escapeHtml(str) {
+    return str.replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+  }
+</script>
+</body>
+</html>
